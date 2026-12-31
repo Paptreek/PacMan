@@ -1,16 +1,44 @@
 using UnityEngine;
+using System.Collections;
 
 public class GhostMovement : MonoBehaviour
 {
-    private Rigidbody2D _rb;
+    [SerializeField] private Pathfinding _pathFinding;
+    [SerializeField] private Transform _playerTransform;
+    private bool _moving;
 
-    private void Awake()
+    void Update()
     {
-        _rb = GetComponent<Rigidbody2D>();
+        _pathFinding.GetPath(transform.position, GetGridCenteredPosition(_playerTransform.position));
+
+        if (!_moving)
+        {
+            if (_pathFinding.NodePath != null && _pathFinding.NodePath.Count > 0)
+            {
+                StartCoroutine(Move());
+            }
+        }
     }
 
-    private void FixedUpdate()
+    private IEnumerator Move()
     {
-        _rb.linearVelocityY = 250.0f * Time.fixedDeltaTime;
+        Vector3 targetPosition = _pathFinding.NodePath[0].WorldPosition;
+
+        while (transform.position != targetPosition)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, targetPosition, 3f * Time.deltaTime);
+            _moving = true;
+            yield return null;
+        }
+
+        _moving = false;
+    }
+
+    private Vector3 GetGridCenteredPosition(Vector3 position)
+    {
+        float positionX = Mathf.RoundToInt(position.x);
+        float positionY = Mathf.RoundToInt(position.y);
+
+        return new Vector3(positionX, positionY, 0);
     }
 }
