@@ -6,27 +6,40 @@ public class GhostMovement : MonoBehaviour
     [SerializeField] private Pathfinding _pathFinding;
     [SerializeField] private Transform _playerTransform;
     private bool _moving;
+    private float _wrapTimer;
 
     void Update()
     {
-        _pathFinding.GetPath(transform.position, GetGridCenteredPosition(_playerTransform.position));
+        _wrapTimer -= Time.deltaTime;
 
-        if (!_moving)
+        if (_playerTransform != null)
         {
-            if (_pathFinding.NodePath != null && _pathFinding.NodePath.Count > 0)
+            _pathFinding.GetPath(transform.position, GetGridCenteredPosition(_playerTransform.position));
+
+            if (!_moving)
             {
-                StartCoroutine(Move());
+                if (Mathf.Abs(transform.position.x) == 17 && _wrapTimer <= 0)
+                {
+                    transform.position = -transform.position;
+                    _wrapTimer = 0.25f;
+                }
+
+                if (_pathFinding.NodePath != null && _pathFinding.NodePath.Count > 0)
+                {
+                    StartCoroutine(Move());
+                }
             }
         }
+
     }
 
     private IEnumerator Move()
     {
-        Vector3 targetPosition = _pathFinding.NodePath[0].WorldPosition;
+        Vector3 nextNode = _pathFinding.NodePath[0].WorldPosition;
 
-        while (transform.position != targetPosition)
+        while (transform.position != nextNode)
         {
-            transform.position = Vector3.MoveTowards(transform.position, targetPosition, 3f * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, nextNode, 5.25f * Time.deltaTime);
             _moving = true;
             yield return null;
         }

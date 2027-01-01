@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class NodeGrid : MonoBehaviour
 {
-    private Vector3 _worldSize = new Vector3(33, 25, 0);
+    private Vector3 _worldSize = new Vector3(35, 25, 0);
     private int _gridSizeX, _gridSizeY;
     private Node[,] _nodeGrid;
     private float _nodeRadius = 0.5f;
@@ -34,6 +34,18 @@ public class NodeGrid : MonoBehaviour
 
                 int xToCheck = currentNode.X + x;
                 int yToCheck = currentNode.Y + y;
+
+                if (xToCheck == _worldSize.x)
+                {
+                    xToCheck = 0;
+                }
+
+                if (xToCheck == -1)
+                {
+                    xToCheck = (int)_worldSize.x - 1;
+                }
+
+                //Debug.Log(xToCheck);
 
                 if (xToCheck >= 0 && xToCheck < _gridSizeX && yToCheck >= 0 && yToCheck < _gridSizeY)
                 {

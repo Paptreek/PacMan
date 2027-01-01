@@ -33,6 +33,14 @@ public class PlayerMovement : MonoBehaviour
         Move();
     }
 
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Ghost"))
+        {
+            Destroy(gameObject);
+        }
+    }
+
     private void Move()
     {
         if (_movingUp)
