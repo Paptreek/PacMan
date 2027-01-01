@@ -25,11 +25,20 @@ public class PlayerMovement : MonoBehaviour
     {
         CheckSurroundings();
         SetMovementDirection();
+        Helper.WrapAroundScreen(transform, 16.75f, 16.75f);
     }
 
     private void FixedUpdate()
     {
         Move();
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Ghost"))
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void Move()
